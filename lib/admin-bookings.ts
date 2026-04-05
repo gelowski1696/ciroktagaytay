@@ -130,6 +130,26 @@ function getSchemaUpgradeMessage() {
   return "Run supabase/phase-3-admin-bookings.sql in Supabase to enable admin notes, status history, and confirmation actions.";
 }
 
+function getTodayInManila() {
+  const formatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Manila",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+
+  const parts = formatter.formatToParts(new Date());
+  const year = parts.find((part) => part.type === "year")?.value ?? "0000";
+  const month = parts.find((part) => part.type === "month")?.value ?? "00";
+  const day = parts.find((part) => part.type === "day")?.value ?? "00";
+
+  return `${year}-${month}-${day}`;
+}
+
+function canCancelConfirmedBooking(checkin: string) {
+  return checkin > getTodayInManila();
+}
+
 async function fetchBookingRow(id: string) {
   const supabase = createServerSupabaseClient();
   const enhancedResult = await supabase
@@ -378,6 +398,16 @@ export async function updateAdminBookingStatus(args: {
           ? "This booking is already confirmed."
           : "This booking is already cancelled.",
     } as const;
+  }
+
+  if (
+    args.action === "cancel" &&
+    row.status === "confirmed" &&
+    !canCancelConfirmedBooking(row.checkin)
+  ) {
+    throw new Error(
+      "Confirmed bookings can only be cancelled before the check-in date arrives.",
+    );
   }
 
   if (

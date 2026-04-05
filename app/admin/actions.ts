@@ -8,15 +8,64 @@ import type {
 } from "@/app/admin/action-state";
 import { clearAdminSession, getAdminSession, setAdminSession } from "@/lib/admin-auth";
 import {
+  buildGuestStatusEmail,
+  getBookingEmailBranding,
+  getInlineLogoAttachment,
+} from "@/lib/booking-email";
+import { createResendClient } from "@/lib/resend";
+import {
+  getAdminBookingById,
   updateAdminBookingNotes,
   updateAdminBookingStatus,
 } from "@/lib/admin-bookings";
 import { validateAdminCredentials } from "@/lib/admin-session";
+import { formatDate, formatPHP } from "@/lib/utils";
 import { adminNotesSchema, adminStatusSchema } from "@/lib/validations";
 
 function revalidateAdminRoutes(bookingId: string) {
   revalidatePath("/admin/bookings");
   revalidatePath(`/admin/bookings/${bookingId}`);
+}
+
+async function sendGuestStatusNotification(args: {
+  bookingId: string;
+  status: "confirmed" | "cancelled";
+}) {
+  const booking = await getAdminBookingById(args.bookingId);
+
+  if (!booking) {
+    return;
+  }
+
+  const branding = await getBookingEmailBranding();
+  const attachments = await getInlineLogoAttachment();
+  const email = buildGuestStatusEmail(
+    {
+      referenceNumber: booking.reference,
+      guestName: booking.name,
+      guestEmail: booking.email,
+      phone: booking.phone,
+      packageName: booking.packageName,
+      checkinLabel: formatDate(booking.checkin),
+      checkoutLabel: formatDate(booking.checkout),
+      guests: booking.guests,
+      totalLabel: formatPHP(booking.totalPrice),
+      notes: booking.notes?.trim() || "None",
+    },
+    args.status,
+  );
+
+  const resend = createResendClient();
+
+  await resend.emails.send({
+    from: branding.from,
+    to: booking.email,
+    replyTo: branding.replyTo,
+    subject: email.subject,
+    html: email.html,
+    text: email.text,
+    attachments,
+  });
 }
 
 export async function loginAction(
@@ -121,6 +170,18 @@ export async function updateBookingStatusAction(
     });
 
     revalidateAdminRoutes(parsed.data.bookingId);
+
+    try {
+      await sendGuestStatusNotification({
+        bookingId: parsed.data.bookingId,
+        status: parsed.data.action === "confirm" ? "confirmed" : "cancelled",
+      });
+    } catch {
+      return {
+        error: null,
+        success: `${result.message} Guest status email could not be sent.`,
+      } satisfies AdminMutationState;
+    }
 
     return {
       error: null,

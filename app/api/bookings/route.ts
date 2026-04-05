@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import type { BookingApiResponse } from "@/types";
 import { hasConfirmedBookingOverlap } from "@/lib/booking-availability";
+import {
+  buildGuestBookingEmail,
+  buildResortBookingEmail,
+  getBookingEmailBranding,
+  getInlineLogoAttachment,
+} from "@/lib/booking-email";
 import { packages } from "@/data/packages";
 import { createResendClient } from "@/lib/resend";
 import { createServerSupabaseClient } from "@/lib/supabase";
@@ -72,30 +78,45 @@ export async function POST(request: Request) {
 
     const resend = createResendClient();
     const resortEmail = process.env.RESORT_EMAIL ?? "ciroktagaytay@gmail.com";
-    const bookingSummary = `
-Reference: ${referenceNumber}
-Guest: ${parsed.data.name}
-Package: ${pkg.name}
-Check-in: ${formatDate(parsed.data.checkin)}
-Check-out: ${formatDate(parsed.data.checkout)}
-Guests: ${parsed.data.guests}
-Total: ${formatPHP(totalPrice)}
-Phone: ${parsed.data.phone}
-Notes: ${parsed.data.notes?.trim() || "None"}
-`.trim();
+    const checkinLabel = formatDate(parsed.data.checkin);
+    const checkoutLabel = formatDate(parsed.data.checkout);
+    const totalLabel = formatPHP(totalPrice);
+    const notes = parsed.data.notes?.trim() || "None";
+    const branding = await getBookingEmailBranding();
+    const attachments = await getInlineLogoAttachment();
+    const emailDetails = {
+      referenceNumber,
+      guestName: parsed.data.name,
+      guestEmail: parsed.data.email,
+      phone: parsed.data.phone,
+      packageName: pkg.name,
+      checkinLabel,
+      checkoutLabel,
+      guests: parsed.data.guests,
+      totalLabel,
+      notes,
+    };
+    const guestEmail = buildGuestBookingEmail(emailDetails);
+    const resortNotification = buildResortBookingEmail(emailDetails);
 
     await Promise.all([
       resend.emails.send({
-        from: "Cirok Tagaytay <onboarding@resend.dev>",
+        from: branding.from,
         to: parsed.data.email,
-        subject: `Booking request received: ${referenceNumber}`,
-        text: `Thank you for choosing Cirok Tagaytay.\n\nWe received your booking request and will review availability shortly.\n\n${bookingSummary}`,
+        replyTo: branding.replyTo,
+        subject: guestEmail.subject,
+        html: guestEmail.html,
+        text: guestEmail.text,
+        attachments,
       }),
       resend.emails.send({
-        from: "Cirok Tagaytay <onboarding@resend.dev>",
+        from: branding.from,
         to: resortEmail,
-        subject: `New booking request: ${referenceNumber}`,
-        text: `A new booking request has been submitted.\n\n${bookingSummary}`,
+        replyTo: branding.replyTo,
+        subject: resortNotification.subject,
+        html: resortNotification.html,
+        text: resortNotification.text,
+        attachments,
       }),
     ]);
 
