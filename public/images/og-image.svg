@@ -1,0 +1,16 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" fill="#23311B"/>
+  <rect width="1200" height="630" fill="url(#paint0_linear_1_4)"/>
+  <path d="M0 434C164 373 292 363 447 402C606 441 726 514 905 507C1048 501 1137 454 1200 420V630H0V434Z" fill="#4B7B2A"/>
+  <path d="M0 522C161 491 275 510 417 548C601 598 807 601 948 572C1046 552 1117 519 1200 494V630H0V522Z" fill="#6B4725"/>
+  <circle cx="913" cy="150" r="82" fill="#F1EFE8" fill-opacity="0.2"/>
+  <text x="80" y="206" fill="#EAF3DE" font-family="Georgia, serif" font-size="44" letter-spacing="8">CIROK TAGAYTAY</text>
+  <text x="80" y="302" fill="#FAF8F4" font-family="Georgia, serif" font-size="82">Nature Resort &amp; Accommodation</text>
+  <text x="80" y="372" fill="#D3D1C7" font-family="Arial, sans-serif" font-size="28">Garden rooms, forest suites, and cool mountain air in Tagaytay City, Cavite.</text>
+  <defs>
+    <linearGradient id="paint0_linear_1_4" x1="600" y1="0" x2="600" y2="630" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2A3921"/>
+      <stop offset="1" stop-color="#314525"/>
+    </linearGradient>
+  </defs>
+</svg>

@@ -1,0 +1,152 @@
+@import "tailwindcss";
+@import "react-day-picker/style.css";
+
+@theme inline {
+  --color-moss: var(--moss);
+  --color-moss-light: var(--moss-light);
+  --color-moss-pale: var(--moss-pale);
+  --color-stone: var(--stone);
+  --color-stone-light: var(--stone-light);
+  --color-stone-pale: var(--stone-pale);
+  --color-earth: var(--earth);
+  --color-earth-light: var(--earth-light);
+  --color-cream: var(--cream);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --font-display: var(--font-cormorant);
+  --font-body: var(--font-jost);
+}
+
+:root {
+  --moss: #3b6d11;
+  --moss-light: #639922;
+  --moss-pale: #eaf3de;
+  --stone: #888780;
+  --stone-light: #d3d1c7;
+  --stone-pale: #f1efe8;
+  --earth: #633806;
+  --earth-light: #ba7517;
+  --cream: #faf8f4;
+  --text: #2c2c2a;
+  --text-muted: #5f5e5a;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top, color-mix(in srgb, var(--moss-pale) 70%, white) 0%, transparent 35%),
+    linear-gradient(180deg, var(--cream) 0%, #f7f3eb 100%);
+  color: var(--text);
+  font-family: var(--font-jost), sans-serif;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--moss) 20%, white);
+}
+
+a,
+button,
+input,
+select,
+textarea {
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.section-shell {
+  @apply px-4 py-24;
+}
+
+.section-inner {
+  @apply mx-auto max-w-5xl;
+}
+
+.eyebrow {
+  @apply font-body text-[0.7rem] font-medium tracking-[0.25em] uppercase;
+}
+
+.display-title {
+  @apply font-display font-light tracking-[0.02em];
+}
+
+.booking-calendar {
+  --rdp-accent-color: var(--moss);
+  --rdp-accent-background-color: color-mix(in srgb, var(--moss-pale) 82%, white);
+  --rdp-day_button-border-radius: 2px;
+  --rdp-day_button-width: 2.5rem;
+  --rdp-day_button-height: 2.5rem;
+  --rdp-day-width: 2.75rem;
+  --rdp-day-height: 2.75rem;
+  --rdp-disabled-opacity: 0.45;
+  --rdp-today-color: var(--earth);
+  margin: 0;
+}
+
+.booking-calendar .rdp-months {
+  justify-content: center;
+}
+
+.booking-calendar .rdp-month_caption {
+  font-family: var(--font-cormorant), serif;
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.booking-calendar .rdp-weekday {
+  font-family: var(--font-jost), sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.booking-calendar .rdp-button_previous,
+.booking-calendar .rdp-button_next {
+  border: 1px solid var(--stone-light);
+  border-radius: 2px;
+  color: var(--text);
+}
+
+.booking-calendar .rdp-button_previous:hover,
+.booking-calendar .rdp-button_next:hover {
+  background: color-mix(in srgb, var(--moss-pale) 55%, white);
+  color: var(--moss);
+}
+
+.booking-calendar .rdp-day_button {
+  font-family: var(--font-jost), sans-serif;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.booking-calendar .rdp-day_button:hover:not([disabled]) {
+  background: color-mix(in srgb, var(--stone-pale) 80%, white);
+}
+
+.booking-calendar .rdp-range_start .rdp-day_button,
+.booking-calendar .rdp-range_end .rdp-day_button,
+.booking-calendar .rdp-selected .rdp-day_button {
+  border-color: var(--moss);
+  background: var(--moss);
+  color: var(--cream);
+}
+
+.booking-calendar .rdp-range_middle {
+  background: color-mix(in srgb, var(--moss-pale) 72%, white);
+}
+
+.booking-calendar .rdp-booked .rdp-day_button {
+  border-color: color-mix(in srgb, var(--earth) 20%, white);
+  background: color-mix(in srgb, var(--earth) 6%, white);
+  color: var(--earth);
+}
