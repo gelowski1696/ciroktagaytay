@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { FaqList } from "@/components/faq/FaqList";
+import { StructuredData } from "@/components/seo/StructuredData";
 import { buildMetadata } from "@/lib/site";
-import { faqImages } from "@/data/faq";
+import { faqImages, faqItems } from "@/data/faq";
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata({
@@ -10,12 +11,27 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Read the most frequently asked questions about location, guest capacity, amenities, parking, and reservations at Cirok Tagaytay.",
     path: "/faq",
+    keywords: ["Tagaytay FAQ", "Cirok Tagaytay FAQ", "Tagaytay stay questions"],
   });
 }
 
 export default function FaqPage() {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqItems.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+
   return (
     <div className="section-shell">
+      <StructuredData data={schema} />
       <div className="section-inner space-y-14">
         <div className="max-w-3xl space-y-4">
           <p className="eyebrow text-moss">FAQ</p>

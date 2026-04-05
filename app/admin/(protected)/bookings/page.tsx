@@ -44,6 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Internal booking records, filters, and request monitoring for Cirok Tagaytay.",
     path: "/admin/bookings",
+    noIndex: true,
   });
 }
 

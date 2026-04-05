@@ -14,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "Booking Confirmation | Cirok Tagaytay",
     description: "Your booking request has been received by Cirok Tagaytay.",
     path: "/booking/confirmation",
+    noIndex: true,
   });
 }
 

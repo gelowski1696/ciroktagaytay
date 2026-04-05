@@ -22,6 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Booking record detail for the internal Cirok Tagaytay admin workspace.",
     path: "/admin/bookings",
+    noIndex: true,
   });
 }
 

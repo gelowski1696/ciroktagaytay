@@ -30,6 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Protected admin access for booking management at Cirok Tagaytay.",
     path: "/admin/login",
+    noIndex: true,
   });
 }
 

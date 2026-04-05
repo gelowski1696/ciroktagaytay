@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buildMetadata } from "@/lib/site";
+import { StructuredData } from "@/components/seo/StructuredData";
+import {
+  buildMetadata,
+  createBreadcrumbSchema,
+  createLodgingBusinessSchema,
+} from "@/lib/site";
 
 const contactLinks = [
   {
@@ -26,12 +31,22 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Connect with Cirok Tagaytay for stay inquiries, social updates, and resort details.",
     path: "/contact",
+    keywords: ["Cirok Tagaytay contact", "Tagaytay stay inquiry", "Tagaytay booking contact"],
   });
 }
 
 export default function ContactPage() {
+  const schema = [
+    createBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Contact", path: "/contact" },
+    ]),
+    createLodgingBusinessSchema(),
+  ];
+
   return (
     <div className="section-shell">
+      <StructuredData data={schema} />
       <div className="section-inner grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="space-y-5">
           <p className="eyebrow text-moss">Contact</p>

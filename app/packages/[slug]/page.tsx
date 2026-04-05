@@ -2,10 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PackageGallery } from "@/components/packages/PackageGallery";
+import { StructuredData } from "@/components/seo/StructuredData";
 import { buttonVariants } from "@/components/ui/Button";
 import { bookingRules } from "@/data/resort";
 import { packages } from "@/data/packages";
-import { buildMetadata } from "@/lib/site";
+import {
+  absoluteUrl,
+  buildMetadata,
+  createBreadcrumbSchema,
+  siteConfig,
+} from "@/lib/site";
 import { formatPHP } from "@/lib/utils";
 
 type PackageDetailPageProps = {
@@ -28,6 +34,8 @@ export async function generateMetadata({
     title: `${pkg.name} | Cirok Tagaytay`,
     description: pkg.description,
     path: `/packages/${pkg.slug}`,
+    image: pkg.images[0],
+    keywords: [pkg.name, "Tagaytay penthouse package", `up to ${pkg.maxGuests} guests`],
   });
 }
 
@@ -39,8 +47,47 @@ export default async function PackageDetailPage({ params }: PackageDetailPagePro
     notFound();
   }
 
+  const schema = [
+    createBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Packages", path: "/packages" },
+      { name: pkg.name, path: `/packages/${pkg.slug}` },
+    ]),
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: pkg.name,
+      description: pkg.longDescription,
+      image: pkg.images.map((image) => absoluteUrl(image)),
+      brand: {
+        "@type": "Brand",
+        name: siteConfig.name,
+      },
+      offers: {
+        "@type": "Offer",
+        priceCurrency: "PHP",
+        price: pkg.price,
+        availability: "https://schema.org/InStock",
+        url: absoluteUrl(`/packages/${pkg.slug}`),
+      },
+      additionalProperty: [
+        {
+          "@type": "PropertyValue",
+          name: "Guest capacity",
+          value: `Up to ${pkg.maxGuests} guests`,
+        },
+        {
+          "@type": "PropertyValue",
+          name: "Package highlight",
+          value: pkg.highlight,
+        },
+      ],
+    },
+  ];
+
   return (
     <div className="section-shell">
+      <StructuredData data={schema} />
       <div className="section-inner space-y-12">
         <div className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr]">
           <PackageGallery pkg={pkg} />

@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { PackageCard } from "@/components/packages/PackageCard";
+import { StructuredData } from "@/components/seo/StructuredData";
 import { packages } from "@/data/packages";
-import { buildMetadata } from "@/lib/site";
+import {
+  absoluteUrl,
+  buildMetadata,
+  createBreadcrumbSchema,
+} from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata({
@@ -9,12 +14,33 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Browse penthouse stay packages for 2 to 10 guests at Cirok Tagaytay.",
     path: "/packages",
+    image: "/room_full_view.jpg",
+    keywords: ["Tagaytay packages", "penthouse packages", "group stay packages"],
   });
 }
 
 export default function PackagesPage() {
+  const schema = [
+    createBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Packages", path: "/packages" },
+    ]),
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: "Cirok Tagaytay Packages",
+      itemListElement: packages.map((pkg, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        url: absoluteUrl(`/packages/${pkg.slug}`),
+        name: pkg.name,
+      })),
+    },
+  ];
+
   return (
     <div className="section-shell">
+      <StructuredData data={schema} />
       <div className="section-inner space-y-10">
         <div className="max-w-3xl space-y-4">
           <p className="eyebrow text-moss">Stay Among The Trees</p>
